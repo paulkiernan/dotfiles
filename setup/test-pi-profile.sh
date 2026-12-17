@@ -44,13 +44,16 @@ check_home() {
   for path in .pi/agent/{settings.json,AGENTS.md} .pi/workflows/{settings.json,model-tiers.json}; do
     cmp "pi/$path" "$HOME/$path"
   done
+  for path in shared/.agents/skills/*/SKILL.md; do
+    cmp "$path" "$HOME/${path#shared/}"
+  done
   "$node" "$doctor" --home "$HOME"
 }
 export HOME="$tmp/workstation"
-mkdir -p "$HOME/.pi/agent/extensions" "$HOME/.pi/workflows"
+mkdir -p "$HOME/.pi/agent/extensions" "$HOME/.pi/workflows" "$HOME/.agents/skills"
 mkdir -p pi/.pi/agent/sessions pi/.pi/workflows/projects
 touch pi/.pi/agent/auth.json
-stow -t "$HOME" pi
+stow -t "$HOME" pi shared
 for state in agent/auth.json agent/sessions workflows/projects; do
   [[ ! -e $HOME/.pi/$state ]] || { echo "Stow linked runtime state: $state" >&2; exit 1; }
 done
