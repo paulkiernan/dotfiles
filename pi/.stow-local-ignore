@@ -7,3 +7,9 @@ auth\.json
 trust\.json
 mcp-cache\.json
 models-store\.json
+sessions
+projects
+runs
+npm
+git
+bin

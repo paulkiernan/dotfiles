@@ -128,6 +128,8 @@ echo ""
 mkdir -p \
     "$HOME/.omp/agent/managed-skills" \
     "$HOME/.pi/agent" \
+    "$HOME/.pi/agent/extensions" \
+    "$HOME/.pi/workflows" \
     "$HOME/.agents/skills" \
     "$HOME/.zsh/zsh_custom/themes"
 
@@ -167,7 +169,8 @@ PI_NPM_PREFIX="$HOME/.local/share/pi-npm"
 echo ""
 echo ">> Installing/Upgrading pi"
 if command -v npm >/dev/null 2>&1; then
-    npm install -g --ignore-scripts --prefix "$PI_NPM_PREFIX" @earendil-works/pi-coding-agent \
+    PI_VERSION=$(node -p 'require("./setup/pi-profile.json").pi')
+    npm install -g --ignore-scripts --prefix "$PI_NPM_PREFIX" "@earendil-works/pi-coding-agent@${PI_VERSION}" \
         && ln -sfn "$PI_NPM_PREFIX/bin/pi" "$HOME/.local/bin/pi" \
         || echo "✗ Failed to install pi"
 else
@@ -193,18 +196,22 @@ fi
 # Agent skills (external git repos) ------------------------------------------
 # Personal skills are stowed from the `shared` and `omp` packages. Third-party
 # skills are their own git repos under ~/.agents/skills, which stow does not
-# manage, so they are cloned or fast-forwarded here.
+# manage. Share the T3 pin but never overwrite a locally modified skill.
 AVOID_AI_WRITING_DIR="$HOME/.agents/skills/avoid-ai-writing"
 
 echo ""
 echo ">> Installing agent skills"
 mkdir -p "$HOME/.agents/skills"
-if [ -d "$AVOID_AI_WRITING_DIR/.git" ]; then
-    echo "Updating avoid-ai-writing skill..."
-    git -C "$AVOID_AI_WRITING_DIR" pull --ff-only || echo "✗ Failed to update avoid-ai-writing"
+if ! command -v node >/dev/null 2>&1; then
+    echo "✗ node required to read skill pin"
+elif [ -d "$AVOID_AI_WRITING_DIR/.git" ] && [ -n "$(git -C "$AVOID_AI_WRITING_DIR" status --porcelain)" ]; then
+    echo "Keeping local changes in avoid-ai-writing; may differ from T3"
 else
-    echo "Cloning avoid-ai-writing skill..."
-    git clone https://github.com/conorbronsdon/avoid-ai-writing "$AVOID_AI_WRITING_DIR" || echo "✗ Failed to clone avoid-ai-writing"
+    SKILL_REV=$(node -p 'require("./setup/pi-profile.json").avoidAiWriting')
+    ( [ -d "$AVOID_AI_WRITING_DIR/.git" ] || git clone --no-checkout https://github.com/conorbronsdon/avoid-ai-writing "$AVOID_AI_WRITING_DIR" ) \
+        && git -C "$AVOID_AI_WRITING_DIR" fetch origin "$SKILL_REV" \
+        && git -C "$AVOID_AI_WRITING_DIR" checkout --detach "$SKILL_REV" \
+        || echo "✗ Failed to pin avoid-ai-writing"
 fi
 
 echo ""

@@ -1,0 +1,7 @@
+{
+  "keywordTriggerEnabled": false,
+  "defaultEffort": "off",
+  "defaultConcurrency": 2,
+  "defaultAgentTimeoutMs": 120000,
+  "defaultTokenBudget": 50000
+}
