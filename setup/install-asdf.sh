@@ -13,16 +13,21 @@ if [[ -e $bin/asdf || -L $bin/asdf ]]; then
     exit 1
 fi
 
-# Archive SHA-256 values from the upstream GitHub release asset metadata.
-# Update all four alongside the version, not from a checksum fetched at runtime.
-version=v0.20.2
+# Only trust reviewed pins, never a checksum fetched during bootstrap.
 case "$(uname -s)-$(uname -m)" in
-    Darwin-arm64) platform=darwin-arm64; digest=81638f812ec0e6bf8fe6f446f92a270f5682d001d1b15aa93e87fe6805e4ab3c ;;
-    Darwin-x86_64) platform=darwin-amd64; digest=fc5574d5dba4a324337952e0f023fe91a2fefa8a7c86af012eb7cb62094e9900 ;;
-    Linux-arm64|Linux-aarch64) platform=linux-arm64; digest=356e135a608bdfba34038c1f18c4b82434d7b6d546e30dbf372c61baaa2f442c ;;
-    Linux-x86_64) platform=linux-amd64; digest=6d45e6fab12f50a259b5643adf06a2e77af30a87300b4402440eda09af467a6d ;;
+    Darwin-arm64) platform=darwin-arm64 ;;
+    Darwin-x86_64) platform=darwin-amd64 ;;
+    Linux-arm64|Linux-aarch64) platform=linux-arm64 ;;
+    Linux-x86_64) platform=linux-amd64 ;;
     *) echo 'No pinned asdf binary for this platform. Install asdf first.' >&2; exit 1 ;;
 esac
+lock="$(dirname "$0")/asdf.lock"
+IFS= read -r version < "$lock"
+digest=$(awk -v platform="$platform" '$1 == platform {print $2}' "$lock")
+if [[ ! $version =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || ! $digest =~ ^[0-9a-f]{64}$ ]]; then
+    echo "Invalid asdf release pin for $platform" >&2
+    exit 1
+fi
 mkdir -p "$bin"
 stage=$(mktemp -d "$bin/.asdf.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
