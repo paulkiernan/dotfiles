@@ -18,7 +18,8 @@ VERSION=$(node -p 'require("./setup/pi-profile.json").pi')
 printf '%s\n' '#!/bin/sh' 'echo "$VERSION"' > "$tmp/bin/pi"
 # shellcheck disable=SC2016
 printf '%s\n' '#!/bin/sh' 'case "$3" in *"${FAIL_LINK:-never-match}") exit 1;; esac' \
-    '/bin/ln "$@" || exit 1' 'case "$3" in *"${STOP_LINK:-never-match}") kill -TERM "$PPID";; esac' > "$tmp/bin/ln"
+    '/bin/ln "$@" || exit 1' 'case "$3" in *"${STOP_LINK:-never-match}") kill -TERM "$PPID";; esac' \
+    'case "$3" in "$HOME/.local/share/pi-profile/install.lock/next") if [ "${KILL_INSTALL:-}" = yes ]; then kill -KILL "$PPID"; fi;; esac' > "$tmp/bin/ln"
 chmod +x "$tmp/bin/"*
 git init -q
 git config user.email fixture@example.invalid
@@ -64,6 +65,14 @@ FAIL_LINK=model-tiers.json reject HEAD~1
 [[ $(readlink "$current") == "$first" && ! -L $optional ]]
 STOP_LINK=model-tiers.json reject HEAD~1
 [[ $(readlink "$current") == "$first" && ! -L $optional && ! -L $HOME/.pi/workflows/model-tiers.json && ! -e $profile/install.lock ]]
+# Simulate abrupt process loss just before rename. Only the fixture owner can
+# know the writer is dead. Never automatically steal a lock on a shared volume.
+KILL_INSTALL=yes reject HEAD~1
+[[ $(readlink "$current") == "$first" && -L $profile/install.lock/next && ! -e $optional ]]
+reject HEAD~1
+grep -q 'Profile locked' "$tmp/log"
+rm "$profile/install.lock/next"
+rmdir "$profile/install.lock"
 install_profile HEAD~1
 second=$(readlink "$current")
 [[ -f $optional && $first != "$second" ]]
