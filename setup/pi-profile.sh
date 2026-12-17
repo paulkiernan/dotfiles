@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Dedicated T3 home only (workstations use bootstrap.sh + Stow). Stop Pi first.
 # bash setup/pi-profile.sh <reviewed-commit> | --rollback
-# Rollback reuses the preceding local release, including settings Pi saved there.
+# Rollback reuses the preceding release's writable settings, not its pristine defaults.
+# To reset settings, reinstall the reviewed commit. Auth and sessions stay in HOME.
 # Restore a matching image first if its Pi version differs. No binary is replaced.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -67,6 +68,18 @@ else
     cd "$stage"
     mv pi/.pi shared/.agents omp/.omp .
     cp .agents/AGENTS.md .pi/agent/AGENTS.md
+    # Preserve reviewed inputs separately from Pi's writable view. Per-release
+    # copies switch with current; a rollback restores that release's preferences.
+    for path in .pi/agent/settings.json .pi/workflows/{settings.json,model-tiers.json}; do
+        if [[ -e $path || -L $path ]]; then
+            [[ -f $path && ! -L $path ]] || { echo "Invalid settings source: $path" >&2; exit 1; }
+            mkdir -p "defaults/${path%/*}"
+            mv "$path" "defaults/$path"
+            cp "defaults/$path" "$path"
+            chmod 400 "defaults/$path"
+            chmod 600 "$path"
+        fi
+    done
     printf '%s\n' "$rev" > REVISION
     if [[ -n $previous ]]; then printf '%s\n' "$previous" > PREVIOUS; fi
 fi

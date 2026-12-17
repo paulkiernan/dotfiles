@@ -39,6 +39,14 @@ FAIL_LINK=AGENTS.md reject HEAD
 [[ ! -L $HOME/.pi/agent/settings.json && ! -L $current && ! -e $profile/install.lock ]]
 install_profile HEAD
 first=$(readlink "$current")
+settings=.pi/agent/settings.json
+session="$HOME/.pi/agent/sessions/fixture/session.jsonl"
+mkdir -p "${session%/*}"
+printf 'session-marker\n' > "$session"
+printf 'fixture-only\n' > "$HOME/.pi/agent/auth.json"
+printf '{"theme":"light"}\n' > "$HOME/$settings"
+cmp "pi/$settings" "$first/defaults/$settings"
+[[ ! -w $first/defaults/$settings || $EUID == 0 ]]
 reject --rollback
 mkdir "$profile/install.lock"
 reject HEAD
@@ -59,6 +67,10 @@ STOP_LINK=model-tiers.json reject HEAD~1
 install_profile HEAD~1
 second=$(readlink "$current")
 [[ -f $optional && $first != "$second" ]]
+cmp "pi/$settings" "$HOME/$settings"
+[[ $(<"$session") == session-marker && $(<"$HOME/.pi/agent/auth.json") == fixture-only ]]
+printf '{"defaultEffort":"off"}\n' > "$optional"
+git show HEAD~1:pi/.pi/workflows/settings.json | cmp - "$second/defaults/.pi/workflows/settings.json"
 # Rollback must not use Git or rebuild the previous release.
 printf '%s\n' '#!/bin/sh' 'exit 1' > "$tmp/bin/git"
 chmod +x "$tmp/bin/git"
@@ -68,4 +80,7 @@ grep -q 'Expected Pi' "$tmp/log"
 [[ $(readlink "$current") == "$second" && -f $optional ]]
 install_profile --rollback
 [[ $(readlink "$current") == "$first" && ! -L $optional && -f $HOME/.pi/agent/settings.json ]]
+[[ $(<"$HOME/$settings") == '{"theme":"light"}' ]]
+[[ $(<"$session") == session-marker && $(<"$HOME/.pi/agent/auth.json") == fixture-only ]]
+cmp "pi/$settings" "$first/defaults/$settings"
 echo 'Profile recovery tests passed'
