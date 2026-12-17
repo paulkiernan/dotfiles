@@ -36,7 +36,8 @@ NODE
 "$node" "$doctor" --home "$PWD/pi"
 # Resolve asdf shims before changing HOME. Only the pinned binary's version is queried.
 if [[ $node == */shims/node ]]; then node=$(asdf which node); fi
-export PATH="$(dirname "$node"):$(dirname "$pi"):$PATH"
+PATH="$(dirname "$node"):$(dirname "$pi"):$PATH"
+export PATH
 check_home() {
   for dir in .pi/agent .pi/workflows; do
     [[ -d $HOME/$dir && ! -L $HOME/$dir ]] || { echo "Folded or missing $dir" >&2; exit 1; }
