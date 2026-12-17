@@ -298,3 +298,5 @@ unbind C-b
 bind | split-window -h
 set -g prefix C-Space
 bind C-Space last-window
+set -g extended-keys on
+set -g extended-keys-format csi-u
