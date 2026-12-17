@@ -38,6 +38,6 @@ tools, commands, or config. Anything here must make sense to any agent.
 
 ## Procedures and docs
 
-- Reusable procedures live as skills in `~/.agents/skills` and
-  `~/.omp/agent/managed-skills`. Prefer an existing skill over improvising.
+- Reusable procedures live in `~/.agents/skills`. Prefer an existing skill
+  over improvising.
 - Project documentation goes to the Notes Obsidian vault.

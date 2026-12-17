@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 id=$(docker run -d --pull=never --network bridge --user root pi-profile-test:local sleep 360)
 trap 'docker rm -f "$id" >/dev/null' EXIT
 docker exec "$id" sh -ec 'apk add --no-cache openssh >/dev/null; mkdir -p /run/sshd'
-git archive HEAD setup/pi-profile.{json,sh} setup/pi-provision.mjs pi/.pi shared/.agents omp/.omp/agent/managed-skills |
+git archive HEAD setup/pi-profile.{json,sh} setup/pi-provision.mjs pi/.pi shared/.agents |
     docker exec -i -u node -e HOME=/home/node "$id" bash -ec '
         mkdir "$HOME/source"; cd "$HOME/source"; tar xf -
         git init -q; git add .; git -c user.name=fixture -c user.email=fixture@example.invalid commit -qm fixture

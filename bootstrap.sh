@@ -5,7 +5,7 @@ set -eux
 # every relative path below resolve regardless of the caller's CWD.
 cd "$(dirname "$0")"
 
-# ~/.local/bin holds `omp` and `pi`. Put it on PATH before anything is
+# ~/.local/bin holds `pi`. Put it on PATH before anything is
 # installed so the rest of this script can find them in the same run.
 mkdir -p "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
@@ -118,9 +118,8 @@ echo ""
 echo ">> Setting up dotfile symlinks with stow"
 echo ""
 
-# omp keeps runtime state (agent.db, stats.db, logs/) in ~/.omp, and pi does the
-# same in ~/.pi (auth.json, trust.json, sessions/, vendored rg+fd). ~/.agents
-# holds the one instruction file both harnesses read, plus skills that come from
+# Pi keeps runtime state in ~/.pi (auth.json, trust.json, sessions/, vendored
+# rg+fd). ~/.agents holds shared instructions and skills that come from
 # their own git repos. Each target directory must exist before stowing or stow
 # folds the tree and symlinks the dir itself into this repo, which would put
 # that runtime state under version control. Same for ~/.zsh/zsh_custom/themes,
@@ -132,14 +131,13 @@ if [[ -L $HOME/.config && $HOME/.config -ef osx/.config ]]; then
 fi
 mkdir -p \
     "$HOME/.config/ghostty" \
-    "$HOME/.omp/agent/managed-skills" \
     "$HOME/.pi/agent" \
     "$HOME/.pi/agent/extensions" \
     "$HOME/.pi/workflows" \
     "$HOME/.agents/skills" \
     "$HOME/.zsh/zsh_custom/themes"
 
-STOW_PACKAGES=(docker git linux omp osx pi scripts shared tmux vim zsh)
+STOW_PACKAGES=(docker git linux osx pi scripts shared tmux vim zsh)
 
 for package in "${STOW_PACKAGES[@]}"; do
     if [ -d "$package" ]; then
@@ -159,16 +157,11 @@ else
 fi
 
 # pi (https://pi.dev) ---------------------------------------------------------
-# Upstream pi runs side-by-side with omp for evaluation; the write-up lives in
-# the Notes Obsidian vault at
-# personal/Hobbies/Harness Evaluation/Harness Evaluation.md.
 # npm global installs under asdf are bound to the active node version and vanish
 # on the next `asdf set nodejs <other>`, so pi goes into a fixed prefix and is
 # symlinked onto PATH instead of relying on shims.
 #
-# Config is stowed from the pi package into ~/.pi/agent. Credentials are NOT
-# shared with omp (omp uses agent.db, pi uses ~/.pi/agent/auth.json), so run
-# `pi` and use /login for each provider.
+# Credentials stay in ~/.pi/agent/auth.json. Use /login for each provider.
 PI_NPM_PREFIX="$HOME/.local/share/pi-npm"
 
 echo ""
@@ -182,24 +175,8 @@ else
     echo "✗ npm not on PATH, skipping pi install"
 fi
 
-# omp (https://omp.sh) -------------------------------------------------------
-# The prebuilt binary install writes ~/.local/bin/omp, verifies the sha256,
-# smoke-tests `omp --version`, needs no Bun, and never edits .zshrc (this repo
-# owns the shell config).
-#
-# omp authenticates every provider through `/login` (OAuth, or a validated
-# api-key prompt for DeepSeek and TypeSafe), storing credentials in its own
-# store. Nothing to seed here.
-echo ""
-echo ">> Installing/Upgrading omp"
-if command -v omp >/dev/null 2>&1; then
-    omp update || echo "✗ Failed to update omp"
-else
-    curl -fsSL https://omp.sh/install | sh -s -- --binary || echo "✗ Failed to install omp"
-fi
-
 # Agent skills (external git repos) ------------------------------------------
-# Personal skills are stowed from the `shared` and `omp` packages. Third-party
+# Personal skills are stowed from the `shared` package. Third-party
 # skills are their own git repos under ~/.agents/skills, which stow does not
 # manage. Share the T3 pin but never overwrite a locally modified skill.
 AVOID_AI_WRITING_DIR="$HOME/.agents/skills/avoid-ai-writing"
@@ -260,6 +237,5 @@ echo ""
 echo "Next steps:"
 echo "  1. Log out and log back in (or run 'exec zsh') to activate zsh"
 echo "  2. Run 'vim +PluginInstall +qall' to install vim plugins"
-echo "  3. Run 'omp' and use /login for google-antigravity, deepseek, and typesafe"
-echo "     (run 'pi' and use /login too if you use Pi)"
+echo "  3. Run 'pi' and use /login for each provider"
 echo ""

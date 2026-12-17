@@ -1,7 +1,8 @@
-# omp runtime state and secrets — never tracked.
-omp/.omp/agent/.env
-omp/.omp/agent/*.lock
-omp/.omp/agent/*.bak
+# Never track agent runtime credentials or databases.
+**/agent/.env
+**/agent/*.db*
+**/agent/*.lock
+**/agent/*.bak
 
 # Keep Pi state out of Git even if Stow folds a directory into the checkout.
 /pi/.pi/*

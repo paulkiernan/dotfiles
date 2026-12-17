@@ -16,9 +16,6 @@
     "deepseek/deepseek-flash"
   ],
   "defaultTools": ["-codemode"],
-  "skills": [
-    "~/.omp/agent/managed-skills"
-  ],
   "retry": {
     "enabled": true,
     "maxRetries": 10
