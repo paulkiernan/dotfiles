@@ -1,0 +1,14 @@
+{
+  "tiers": {
+    "small": "openai-codex/gpt-6-luna:low",
+    "medium": "openai-codex/gpt-6.1-terra:medium",
+    "big": "openai-codex/gpt-6.2-sol:high",
+    "max": "openai-codex/gpt-6.3-astra:high",
+    "claude-small": "anthropic/claude-haiku-5-5:low",
+    "claude-medium": "anthropic/claude-sonnet-5-5:medium",
+    "claude-big": "anthropic/claude-opus-5-5:high",
+    "claude-max": "anthropic/claude-fable-5-2:high",
+    "deepseek-small": "deepseek/deepseek-flash:low",
+    "deepseek-big": "deepseek/deepseek-v4-pro:high"
+  }
+}

@@ -2,3 +2,15 @@
 omp/.omp/agent/.env
 omp/.omp/agent/*.lock
 omp/.omp/agent/*.bak
+
+# Keep Pi state out of Git even if Stow folds a directory into the checkout.
+/pi/.pi/*
+!/pi/.pi/agent/
+!/pi/.pi/workflows/
+/pi/.pi/agent/*
+!/pi/.pi/agent/AGENTS.md
+!/pi/.pi/agent/settings.json
+!/pi/.pi/agent/extensions/
+/pi/.pi/workflows/*
+!/pi/.pi/workflows/settings.json
+!/pi/.pi/workflows/model-tiers.json
