@@ -124,8 +124,14 @@ echo ""
 # their own git repos. Each target directory must exist before stowing or stow
 # folds the tree and symlinks the dir itself into this repo, which would put
 # that runtime state under version control. Same for ~/.zsh/zsh_custom/themes,
-# which bootstrap fills with a git clone.
+# which bootstrap fills with a git clone. Pre-create .config BEFORE osx:
+# otherwise Stow can fold all of .config into osx and capture Ghostty/state.
+if [[ -L $HOME/.config && $HOME/.config -ef osx/.config ]]; then
+    echo 'Refusing folded ~/.config. Preserve its contents and unfold it before retrying.' >&2
+    exit 1
+fi
 mkdir -p \
+    "$HOME/.config/ghostty" \
     "$HOME/.omp/agent/managed-skills" \
     "$HOME/.pi/agent" \
     "$HOME/.pi/agent/extensions" \
@@ -145,7 +151,6 @@ for package in "${STOW_PACKAGES[@]}"; do
 done
 
 # Ghostty config
-mkdir -p "$HOME/.config/ghostty"
 if [ -d "ghostty" ]; then
     echo "Stowing ghostty config..."
     stow -t "$HOME/.config/ghostty" ghostty 2>/dev/null || stow -R -t "$HOME/.config/ghostty" ghostty || echo "✗ Failed to stow ghostty"
