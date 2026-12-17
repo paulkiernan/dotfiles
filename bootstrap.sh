@@ -58,7 +58,7 @@ elif [ "$KERNEL" = 'Darwin' ]; then
 fi
 
 # ASDF + toolchains -----------------------------------------------------------
-ASDF_DIR="$HOME/.asdf"
+ASDF_DIR="${ASDF_DATA_DIR:-$HOME/.asdf}"
 
 # Known-stable toolchain versions (explicit pins; `latest` can resolve to
 # free-threaded/experimental builds that break installs).
@@ -68,27 +68,11 @@ ASDF_DIR="$HOME/.asdf"
 ASDF_NODEJS_VERSION="24.19.0"
 ASDF_RUST_VERSION="1.97.1"
 
-echo "Installing/Upgrading ASDF"
-if ! command -v asdf >/dev/null 2>&1; then
-    if [ ! -d "$ASDF_DIR" ]; then
-        git clone https://github.com/asdf-vm/asdf.git "$ASDF_DIR"
-    elif [ -d "$ASDF_DIR/.git" ]; then
-        git -C "$ASDF_DIR" pull --ff-only || echo "✗ Failed to update asdf"
-    fi
-fi
-
-# Always export for the rest of this script, whether asdf was already installed
-# or just cloned. shims/ matters: `asdf install nodejs` drops npm there, and the
-# pi step below needs npm on PATH.
-export PATH="$ASDF_DIR/shims:$ASDF_DIR/bin:$PATH"
-if [ -s "$ASDF_DIR/asdf.sh" ]; then
-    . "$ASDF_DIR/asdf.sh"
-fi
-
-if ! command -v asdf >/dev/null 2>&1; then
-    echo "ERROR: asdf not found on PATH after install" >&2
-    exit 1
-fi
+# Modern asdf is a compiled binary. Prefer an existing installation; don't
+# source an old asdf.sh over it. Keep legacy bin last for older workstations.
+export PATH="$ASDF_DIR/shims:$PATH:$ASDF_DIR/bin"
+bash setup/install-asdf.sh
+asdf version
 
 echo "Installing asdf plugins (nodejs, rust)"
 for plugin in nodejs rust; do

@@ -9,8 +9,8 @@ export AWS_SDK_LOAD_CONFIG=true
 
 # PATH Manipulation -----------------------------------------------------------
 export PATH="${PRIVATE:+$PRIVATE/scripts:}${PATH}"
-export PATH="$HOME/.asdf/bin:$PATH"
-export PATH="$HOME/.asdf/shims:$PATH"
+# Prefer a modern asdf installation over the old checkout's bin directory.
+export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH:${ASDF_DATA_DIR:-$HOME/.asdf}/bin"
 export PATH="${HOME}/usr/local:${PATH}"
 export PATH="${HOME}/.local/bin:${PATH}"
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
@@ -75,7 +75,7 @@ source_if_exists_cloud() {
     [[ -f $cache && -r $cache ]] && source "$cache"
 }
 
-source_if_exists $HOME/.asdf/plugins/java/set-java-home.zsh
+source_if_exists "${ASDF_DATA_DIR:-$HOME/.asdf}/plugins/java/set-java-home.zsh"
 source_if_exists $HOME/.p10k.zsh
 
 # Added by Antigravity
