@@ -1,2 +1,7 @@
 theme = IR Black
 font-size = 11
+
+# Recolored dock / app-switcher icon so Ghostty stands out (phosphor green)
+macos-icon = custom-style
+macos-icon-ghost-color = #E8FFE8
+macos-icon-screen-color = #1FD65A,#0B7A2E
