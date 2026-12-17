@@ -10,9 +10,9 @@ cd "$(dirname "$0")/.."
 umask 077
 profile="$HOME/.local/share/pi-profile"
 current="$profile/current"
-required=(.pi/agent/settings.json .pi/agent/AGENTS.md .agents/skills .omp/agent/managed-skills)
+required=(.pi/agent/settings.json .pi/agent/AGENTS.md .agents/skills)
 optional=(.pi/agent/extensions/jev-router.ts .pi/workflows/{settings.json,model-tiers.json})
-for dir in .local .local/share .local/share/pi-profile .pi .pi/agent .pi/agent/extensions .pi/workflows .agents .omp .omp/agent; do
+for dir in .local .local/share .local/share/pi-profile .pi .pi/agent .pi/agent/extensions .pi/workflows .agents; do
     [[ ! -L $HOME/$dir ]] || { echo "Refusing linked parent: $dir" >&2; exit 1; }
 done
 mkdir -p "$profile"
@@ -59,14 +59,14 @@ if [[ $1 == --rollback ]]; then
     rev=$(<"$stage/REVISION")
 else
     rev=$(git rev-parse --verify --end-of-options "$1^{commit}")
-    exports=(setup/pi-profile.json pi/.pi/agent/settings.json shared/.agents/{AGENTS.md,skills} omp/.omp/agent/managed-skills)
+    exports=(setup/pi-profile.json pi/.pi/agent/settings.json shared/.agents/{AGENTS.md,skills})
     for path in "${optional[@]}"; do
         if git cat-file -e "$rev:pi/$path" 2>/dev/null; then exports+=("pi/$path"); fi
     done
     stage=$(mktemp -d "$profile/release.XXXXXXXX")
     git archive "$rev" "${exports[@]}" | tar -x -C "$stage"
     cd "$stage"
-    mv pi/.pi shared/.agents omp/.omp .
+    mv pi/.pi shared/.agents .
     cp .agents/AGENTS.md .pi/agent/AGENTS.md
     # Preserve reviewed inputs separately from Pi's writable view. Per-release
     # copies switch with current; a rollback restores that release's preferences.

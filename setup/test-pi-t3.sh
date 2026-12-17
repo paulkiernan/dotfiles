@@ -16,7 +16,7 @@ trap cleanup EXIT
 flags=(--pull=never --platform linux/amd64 --cap-drop ALL --security-opt no-new-privileges
        --read-only --tmpfs /tmp:mode=1777 --tmpfs /var/tmp:mode=1777 -v "$volume:/home/agent")
 # Only committed profile inputs enter the synthetic repo. Never send host .git.
-git archive HEAD setup/pi-profile.{json,sh} setup/pi-provision.mjs pi/.pi shared/.agents omp/.omp/agent/managed-skills |
+git archive HEAD setup/pi-profile.{json,sh} setup/pi-provision.mjs pi/.pi shared/.agents |
     docker run --rm -i "${flags[@]}" --entrypoint bash "$image" -elc '
         test "$EUID" = 1000
         mkdir "$HOME/source"; cd "$HOME/source"; tar xf -

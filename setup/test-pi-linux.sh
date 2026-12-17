@@ -20,7 +20,7 @@ doctor=$(cd "$doctor" && pwd)
 flags=(--pull=never --cap-drop ALL --security-opt no-new-privileges)
 # Use a synthetic repository so neither host Git credentials nor worktree
 # pointers enter the container. All installer inputs come from committed HEAD.
-git archive HEAD .gitignore bootstrap.sh pi shared/.agents omp/.omp/agent/managed-skills \
+git archive HEAD .gitignore bootstrap.sh pi shared/.agents \
     setup/pi-profile.{json,sh} setup/test-pi-{profile,recovery}.sh |
     docker run -i --rm "${flags[@]}" --network none -v "$doctor:/doctor:ro" "$image" bash -ec '
         test "$EUID" != 0

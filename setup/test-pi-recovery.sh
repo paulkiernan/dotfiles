@@ -6,7 +6,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/source/setup" "$tmp/home"
 cp setup/pi-profile.sh "$tmp/source/setup/install.sh"
-git archive HEAD setup/pi-profile.json pi/.pi shared/.agents omp/.omp/agent/managed-skills | tar xf - -C "$tmp/source"
+git archive HEAD setup/pi-profile.json pi/.pi shared/.agents | tar xf - -C "$tmp/source"
 cd "$tmp/source"
 node=$(node -p 'process.execPath')
 export HOME="$tmp/home" PI_SKIP_EXTERNAL_SKILLS=1

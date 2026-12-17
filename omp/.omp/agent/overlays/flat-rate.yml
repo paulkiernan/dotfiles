@@ -1,8 +1,0 @@
-# Usage: omp --config ~/.omp/agent/overlays/flat-rate.yml
-#
-# The base config is already Antigravity-first, so this overlay only changes
-# one thing: the reviewer moves off the author's family to DeepSeek V4 Pro.
-# Overlays deep-merge objects, so unlisted roles keep their config.yml values.
-
-modelRoles:
-  critic: deepseek/deepseek-v4-pro:high
