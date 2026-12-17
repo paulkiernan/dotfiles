@@ -3,5 +3,5 @@
   "defaultEffort": "off",
   "defaultConcurrency": 2,
   "defaultAgentTimeoutMs": 120000,
-  "defaultTokenBudget": 50000
+  "defaultTokenBudget": 200000
 }
