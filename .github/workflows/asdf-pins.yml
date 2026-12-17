@@ -1,0 +1,60 @@
+name: Verify and update asdf pins
+
+on:
+  schedule:
+    - cron: '27 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: asdf-pins
+
+jobs:
+  update:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify updater safeguards
+        run: python3 -B -m unittest discover -s setup -p test_asdf_pins.py
+      - name: Verify all four release archives
+        run: |
+          set -eo pipefail
+          gh api repos/asdf-vm/asdf/releases/latest | python3 setup/update_asdf.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Propose the verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- setup/asdf.lock; then exit 0; fi
+          read -r tag < setup/asdf.lock
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          branch="automation/asdf-$tag"
+          gh auth setup-git
+          # Recover from a failed PR creation without overwriting an existing branch.
+          if git ls-remote --exit-code --heads origin "refs/heads/$branch"; then
+            git fetch origin "refs/heads/$branch"
+            if ! git show FETCH_HEAD:setup/asdf.lock | cmp - setup/asdf.lock; then
+              echo '::error::Proposed release changed. Inspect the existing branch.'
+              exit 1
+            fi
+          else
+            git switch -c "$branch"
+            git add setup/asdf.lock
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "chore(asdf): pin $tag"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          existing=$(gh pr list --base "$BASE" --head "$branch" --state all --json url --jq '.[0].url // empty')
+          if [[ -n $existing ]]; then echo "$existing"; exit 0; fi
+          gh pr create --base "$BASE" --head "$branch" --title "chore(asdf): pin $tag" \
+            --body "Verified all four Darwin/Linux arm64/amd64 SHA-256 hashes against GitHub release metadata without running the binaries. Review https://github.com/asdf-vm/asdf/releases/tag/$tag before merging. This affects fresh installs only."
